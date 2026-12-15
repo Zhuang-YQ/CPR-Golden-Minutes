@@ -1,0 +1,98 @@
+/* ============================================================
+   频率实验台 · 嵌在结算页内
+   全部颜色/字号/间距沿用 design.css 变量，无独立色值
+   ============================================================ */
+
+/* 本局真实频率提示条 */
+.fl-you{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(100deg,rgba(77,163,255,.14),rgba(53,208,127,.10));
+  border:1px solid var(--line-2);border-left:3px solid var(--c-blue);
+  border-radius:var(--r-sm);padding:10px 14px;margin-bottom:var(--sp-4);
+  font-size:var(--fs-body);color:var(--tx-2);
+}
+.fl-you b{color:var(--c-blue);font-size:var(--fs-h2);font-variant-numeric:tabular-nums}
+.fl-you .fl-yj{margin-left:auto;font-size:var(--fs-cap);padding:4px 10px;border-radius:var(--r-pill);
+  border:1px solid currentColor;font-weight:600}
+
+/* 三张预设卡 */
+.fl-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.fl-preset{
+  position:relative;overflow:hidden;text-align:left;cursor:pointer;font-family:inherit;
+  background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:10px 14px;color:var(--tx-1);transition:transform .16s,border-color .16s,box-shadow .16s;
+  min-height:var(--tap);
+}
+.fl-preset:hover{transform:translateY(-2px);border-color:var(--line-2)}
+.fl-preset::after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--pc)}
+.fl-preset.on{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 8px 22px rgba(0,0,0,.34)}
+.fl-preset b{display:block;font-size:20px;font-weight:700;line-height:1.1;color:var(--pc);font-variant-numeric:tabular-nums}
+.fl-preset span{display:block;font-size:var(--fs-cap);color:var(--tx-3);margin-top:2px}
+
+/* 大数值 + 判定徽章 */
+.fl-bigrow{display:flex;align-items:baseline;gap:var(--sp-4);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.fl-big{font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tx-1)}
+.fl-big small{font-size:var(--fs-body);font-weight:500;color:var(--tx-3);margin-left:5px}
+.fl-ms{font-size:var(--fs-body);color:var(--tx-3)}
+.fl-ms b{color:var(--tx-1);font-variant-numeric:tabular-nums}
+.fl-judge{
+  margin-left:auto;padding:7px 14px;border-radius:var(--r-sm);font-size:var(--fs-body);font-weight:600;
+  border:1px solid currentColor;
+}
+.j-good{color:var(--c-green-hi);background:rgba(53,208,127,.12);box-shadow:0 0 16px rgba(53,208,127,.18)}
+.j-ok{color:var(--c-gold);background:rgba(255,212,94,.12);box-shadow:0 0 16px rgba(255,212,94,.15)}
+.j-bad{color:var(--c-red);background:rgba(255,107,107,.12);box-shadow:0 0 16px rgba(255,107,107,.15)}
+
+/* 滑块 + 黄金区间轴 */
+.fl-slwrap{margin-bottom:var(--sp-2)}
+input[type=range].fl-slider{
+  -webkit-appearance:none;appearance:none;width:100%;height:9px;border-radius:var(--r-pill);
+  cursor:pointer;outline:none;
+  background:linear-gradient(90deg,
+    var(--c-red) 0%,var(--c-gold) 34%,var(--c-green) 40%,var(--c-green) 60%,var(--c-gold) 66%,var(--c-red) 100%);
+}
+input[type=range].fl-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;
+  border:3px solid var(--c-blue);box-shadow:0 0 14px rgba(77,163,255,.8);cursor:pointer;
+}
+input[type=range].fl-slider::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;background:#fff;
+  border:3px solid var(--c-blue);box-shadow:0 0 14px rgba(77,163,255,.8);cursor:pointer;
+}
+.fl-axis{position:relative;height:26px;margin:6px 0 2px}
+.fl-axis::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:var(--line);border-radius:2px}
+.fl-band{position:absolute;top:5px;height:16px;border-radius:4px;
+  background:linear-gradient(90deg,rgba(53,208,127,.45),rgba(53,208,127,.72));
+  border:1px solid rgba(127,240,179,.6);box-shadow:0 0 12px rgba(53,208,127,.32);left:40%;width:20%}
+.fl-mark{position:absolute;top:0;width:3px;height:26px;background:#fff;border-radius:2px;
+  transform:translateX(-50%);transition:left .08s;box-shadow:0 0 10px #fff;left:50%}
+.fl-scale{display:flex;justify-content:space-between;font-size:var(--fs-micro);color:var(--tx-4);margin-top:2px}
+
+/* 波形画布 */
+#flWave{width:100%;height:150px;display:block;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--bg-3);margin:var(--sp-3) 0 var(--sp-2)}
+
+/* 控制按钮 */
+.fl-ctrl{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin-top:var(--sp-2)}
+.fl-btn{
+  background:linear-gradient(135deg,var(--c-blue-deep),var(--c-blue));color:#fff;
+  border:1px solid rgba(255,255,255,.12);border-radius:var(--r-sm);
+  padding:9px 16px;font-size:var(--fs-body);font-weight:600;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 14px rgba(47,127,224,.3);min-height:var(--tap);
+}
+.fl-btn:hover{filter:brightness(1.12)}
+.fl-btn:active{transform:translateY(1px)}
+.fl-btn.ghost{background:var(--fill);color:var(--tx-2);box-shadow:none}
+.fl-btn.ghost:hover{background:var(--fill-2)}
+.fl-hint{font-size:var(--fs-cap);color:var(--tx-3)}
+
+.fl-note{
+  background:rgba(53,208,127,.07);border-left:3px solid var(--c-green);border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:11px 14px;font-size:var(--fs-cap);color:var(--tx-2);margin-top:var(--sp-3);line-height:1.7;
+}
+
+@media(max-width:560px){
+  .fl-judge{margin-left:0}
+  .fl-big{font-size:34px}
+  .fl-preset{padding:8px 10px}
+}

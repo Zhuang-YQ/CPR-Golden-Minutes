@@ -1,0 +1,73 @@
+/* 首页封面 · 盖在最上层的入口
+   所有配色/字号/间距/圆角沿用 design.css 变量
+   类名统一 hm- 前缀，不碰其他界面 */
+
+#homeLayer{position:fixed;inset:0;z-index:80;overflow-y:auto;
+  padding:var(--sp-6) var(--sp-4) var(--sp-8);background:var(--bg-grad);
+  transition:opacity .45s ease,visibility .45s ease}
+#homeLayer::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:var(--bg-grid);background-size:38px 38px;
+  -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.35) 78%,transparent);
+  mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.35) 78%,transparent)}
+#homeLayer.hide{opacity:0;visibility:hidden;pointer-events:none}
+
+.hm-wrap{max-width:860px;margin:0 auto;position:relative;z-index:1;min-height:calc(100vh - 48px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+/* ---- 顶部标识 ---- */
+.hm-badge{display:inline-flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-micro);
+  color:#9ccaff;background:rgba(77,163,255,.12);border:1px solid rgba(77,163,255,.4);
+  padding:var(--sp-1) 12px;border-radius:var(--r-pill);font-weight:600;letter-spacing:.4px}
+.hm-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--c-green);box-shadow:var(--glow-green)}
+
+/* ---- 心跳图标 ---- */
+.hm-heart{width:88px;height:88px;border-radius:var(--r-lg);margin:var(--sp-6) 0 var(--sp-4);
+  display:flex;align-items:center;justify-content:center;font-size:46px;color:var(--c-heart);
+  background:radial-gradient(circle at 50% 45%,rgba(255,59,48,.18),rgba(255,59,48,.03) 70%);
+  border:1px solid rgba(255,59,48,.32);box-shadow:0 0 40px rgba(255,59,48,.2),inset 0 0 22px rgba(255,59,48,.12);
+  animation:hb 2.2s ease-in-out infinite}
+
+/* ---- 标题 ---- */
+.hm-title{font-size:clamp(38px,8vw,64px);font-weight:800;letter-spacing:2px;margin:0;line-height:1.15;
+  background:linear-gradient(100deg,#fff 15%,#a9d4ff 52%,#8ff0bd 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-en{font-size:var(--fs-cap);letter-spacing:5px;color:var(--tx-4);margin-top:var(--sp-2);font-weight:600}
+
+/* ---- 心电图动画 ---- */
+.hm-ecg{width:min(520px,90vw);height:60px;margin:var(--sp-5) 0 var(--sp-2);overflow:visible}
+.hm-ecg path{fill:none;stroke:var(--c-green);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px rgba(53,208,127,.7));
+  stroke-dasharray:640;stroke-dashoffset:640;animation:ecgdraw 3.2s linear infinite}
+@keyframes ecgdraw{0%{stroke-dashoffset:640}70%,100%{stroke-dashoffset:-640}}
+
+.hm-lead{font-size:var(--fs-h2);color:var(--tx-2);margin:var(--sp-2) 0 var(--sp-6);line-height:1.6}
+.hm-lead b{color:var(--c-green-hi);font-weight:600}
+
+/* ---- 三张功能预览卡 ---- */
+.hm-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);width:min(760px,100%);margin-bottom:var(--sp-6)}
+@media(max-width:640px){.hm-feats{grid-template-columns:1fr;gap:var(--sp-2)}}
+.hm-feat{background:linear-gradient(155deg,rgba(24,38,62,.92),rgba(13,23,41,.95));
+  border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-4);
+  box-shadow:var(--shadow-card);text-align:center}
+.hm-feat .n{font-size:var(--fs-h1);font-weight:800;line-height:1;
+  background:linear-gradient(180deg,#a9d4ff,#4da3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hm-feat .t{font-size:var(--fs-body);font-weight:600;color:var(--tx-1);margin-top:var(--sp-2)}
+.hm-feat .d{font-size:var(--fs-micro);color:var(--tx-3);margin-top:var(--sp-1);line-height:1.5}
+
+/* ---- 开始按钮 ---- */
+.hm-start{font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;
+  padding:var(--sp-4) var(--sp-8);min-width:260px;min-height:58px;
+  border:0;border-radius:var(--r-md);color:#fff;
+  background:linear-gradient(135deg,var(--c-blue-deep),var(--c-blue));
+  box-shadow:0 8px 30px rgba(47,127,224,.4),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .14s ease,filter .14s ease}
+.hm-start:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.hm-start:active{transform:translateY(1px) scale(.98);filter:brightness(.95)}
+.hm-start .arrow{margin-left:var(--sp-2)}
+.hm-sub{font-size:var(--fs-micro);color:var(--tx-4);margin-top:var(--sp-3)}
+
+/* ---- 底部 ---- */
+.hm-foot{font-size:var(--fs-micro);color:var(--tx-4);line-height:1.8;margin-top:var(--sp-6);max-width:640px}
+.hm-ver{display:inline-block;margin-top:var(--sp-2);font-size:var(--fs-micro);color:var(--c-green-hi);
+  border:1px solid rgba(53,208,127,.3);background:rgba(53,208,127,.08);
+  padding:2px 10px;border-radius:var(--r-pill)}
