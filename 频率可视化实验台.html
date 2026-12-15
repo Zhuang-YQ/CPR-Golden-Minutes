@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按压频率可视化实验台 · 黄金四分钟</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070d1a; --card1:rgba(24,38,62,.88); --card2:rgba(13,23,41,.92);
+  --line:rgba(120,160,220,.16); --txt:#eaf1fb; --sub:#94a6c0; --dim:#6d809c;
+  --blue:#4da3ff; --green:#35d07f; --yellow:#ffc857; --red:#ff6b6b; --orange:#ff9e42;
+}
+html{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  color:var(--txt);line-height:1.6;padding:26px 16px 56px;min-height:100vh;
+  background:
+    radial-gradient(760px 420px at 8% -5%,rgba(40,110,220,.20),transparent 70%),
+    radial-gradient(680px 420px at 92% 4%,rgba(30,170,100,.14),transparent 70%),
+    linear-gradient(#070d1a,#0b1425 60%,#070d1a);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(120,160,220,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(120,160,220,.045) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.35) 75%,transparent 100%);
+}
+.wrap{max-width:940px;margin:0 auto;position:relative;z-index:1}
+.badge{display:inline-block;border:1px solid rgba(77,163,255,.4);background:rgba(77,163,255,.1);color:#9ccaff;
+  font-size:12px;padding:5px 12px;border-radius:20px;font-weight:600;margin-bottom:14px;letter-spacing:.3px}
+header{position:relative;padding-bottom:22px}
+header::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;
+  background:linear-gradient(90deg,var(--blue),rgba(53,208,127,.55),transparent)}
+header h1{font-size:29px;line-height:1.35;margin-bottom:8px;letter-spacing:.5px;
+  background:linear-gradient(100deg,#fff 20%,#a9d4ff 60%,#8ff0bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--sub);font-size:14px;margin-bottom:20px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.preset{position:relative;overflow:hidden;text-align:left;cursor:pointer;font-family:inherit;
+  background:var(--card1);border:1px solid var(--line);border-radius:13px;padding:13px 15px;color:var(--txt);
+  transition:transform .18s,border-color .18s,box-shadow .18s}
+.preset:hover{transform:translateY(-2px);border-color:rgba(120,170,240,.45)}
+.preset::after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--pc)}
+.preset.active{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 8px 26px rgba(0,0,0,.35)}
+.preset .pv{font-size:24px;font-weight:700;line-height:1.2;color:var(--pc);font-variant-numeric:tabular-nums}
+.preset .pv small{font-size:12px;font-weight:500;color:var(--sub);margin-left:4px}
+.preset .pl{font-size:12px;color:var(--sub);margin-top:3px}
+.card{background:linear-gradient(155deg,var(--card1),var(--card2));border:1px solid var(--line);border-radius:16px;
+  padding:24px;margin:20px 0;box-shadow:0 16px 44px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.045)}
+.card h2{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(135deg,#2f7fe0,#4da3ff);color:#fff;font-size:13px;font-weight:700;flex:none;
+  box-shadow:0 0 16px rgba(77,163,255,.45)}
+.desc{color:var(--sub);font-size:13px;margin-bottom:20px}
+.bigrow{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.big{font-size:48px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:15px;font-weight:500;color:var(--sub);letter-spacing:0;margin-left:5px}
+.ms{font-size:14px;color:var(--sub)}
+.ms b{color:var(--txt);font-variant-numeric:tabular-nums}
+.judge{display:inline-block;padding:7px 15px;border-radius:9px;font-size:14px;font-weight:600;margin-left:auto;
+  border:1px solid currentColor}
+.j-good{color:#7ff0b3;background:rgba(53,208,127,.12);box-shadow:0 0 18px rgba(53,208,127,.18)}
+.j-ok{color:#ffd97a;background:rgba(255,200,87,.12);box-shadow:0 0 18px rgba(255,200,87,.15)}
+.j-bad{color:#ff9494;background:rgba(255,107,107,.12);box-shadow:0 0 18px rgba(255,107,107,.15)}
+label.sl{display:block;font-size:13px;color:var(--sub);margin-bottom:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:9px;border-radius:6px;cursor:pointer;outline:none;
+  background:linear-gradient(90deg,#ff6b6b 0%,#ffc857 38%,#35d07f 41%,#35d07f 59%,#ffc857 62%,#ff6b6b 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:3px solid var(--blue);box-shadow:0 0 14px rgba(77,163,255,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;
+  border:3px solid var(--blue);box-shadow:0 0 14px rgba(77,163,255,.8);cursor:pointer}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:8px}
+canvas{width:100%;height:160px;display:block;border:1px solid rgba(120,160,220,.2);border-radius:11px;
+  background:#0a1222;margin:18px 0 10px}
+.axis{position:relative;height:30px;margin:6px 0 4px}
+.axis::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(120,160,220,.18);border-radius:2px}
+.band{position:absolute;top:7px;height:16px;background:linear-gradient(90deg,rgba(53,208,127,.45),rgba(53,208,127,.7));
+  border:1px solid rgba(127,240,179,.6);border-radius:4px;box-shadow:0 0 14px rgba(53,208,127,.35)}
+.marker{position:absolute;top:2px;width:3px;height:26px;background:#fff;border-radius:2px;
+  transform:translateX(-50%);transition:left .08s;box-shadow:0 0 10px #fff}
+.axis-l{position:absolute;top:7px;font-size:11px;color:#9ff5c8;font-weight:700}
+.axis-l.left{left:calc(40% + 6px)}
+.axis-l.right{right:calc(30% + 6px)}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{background:linear-gradient(135deg,#2f7fe0,#4da3ff);color:#fff;border:1px solid rgba(255,255,255,.12);
+  border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 16px rgba(47,127,224,.3)}
+button:hover{filter:brightness(1.12)}
+button:active{transform:translateY(1px)}
+button.ghost{background:rgba(255,255,255,.06);color:#c5d4e8;box-shadow:none}
+button.ghost:hover{background:rgba(255,255,255,.12)}
+.hint{font-size:12px;color:var(--sub)}
+.ratio-top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+.ratio-big{font-size:36px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.ratio-big span:first-child{color:#8fc6ff}
+.ratio-big span:last-child{color:#ffc28a}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:16px 0 12px}
+.dot{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
+  display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--dim);transition:all .12s}
+.dot.on{background:#4da3ff;border-color:#8fc6ff;color:#fff;box-shadow:0 0 12px rgba(77,163,255,.85);transform:scale(1.12)}
+.dot.blow.on{background:#ff9e42;border-color:#ffc28a;box-shadow:0 0 12px rgba(255,158,66,.85)}
+.bar{height:5px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4da3ff,#35d07f);border-radius:4px;
+  box-shadow:0 0 12px rgba(77,163,255,.7);transition:width .1s}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--sub);flex-wrap:wrap;margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{background:rgba(53,208,127,.07);border-left:3px solid var(--green);border-radius:0 9px 9px 0;
+  padding:13px 16px;font-size:13px;color:#bcd4c6;margin-top:16px}
+.note b{color:#8ff0bd}
+.warn{background:rgba(255,158,66,.07);border-left:3px solid var(--orange);border-radius:0 9px 9px 0;
+  padding:13px 16px;font-size:13px;color:#d8c3a5;margin-top:14px}
+footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px;line-height:1.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:640px){
+  header h1{font-size:23px}.big{font-size:38px}.card{padding:18px}.judge{margin-left:0}
+  .presets{grid-template-columns:1fr}.preset{display:flex;align-items:baseline;gap:12px}
+  .preset .pl{margin-top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h2 class="sr">按压频率可视化实验台，拖动滑块或点击预设卡可实时改变波形、判定与节拍，并演示30比2比例。</h2>
+<header>
+  <span class="badge">对标推荐方向 5 · AI 驱动的高交互教育与可视化</span>
+  <h1>按压频率可视化实验台</h1>
+  <p>把「100～120 次/分」这句抽象的话，变成你能拖、能看、能听的东西。点预设卡或直接拖滑块，波形和判定立刻跟着变。</p>
+  <div class="presets" id="presets">
+    <button class="preset" data-bpm="80" style="--pc:var(--red)"><div class="pv">80<small>次/分</small></div><div class="pl">750 毫秒 · 太慢了</div></button>
+    <button class="preset" data-bpm="110" style="--pc:var(--green)"><div class="pv">110<small>次/分</small></div><div class="pl">545 毫秒 · PERFECT</div></button>
+    <button class="preset" data-bpm="140" style="--pc:var(--yellow)"><div class="pv">140<small>次/分</small></div><div class="pl">429 毫秒 · 偏快</div></button>
+  </div>
+</header>
+
+<div class="card">
+  <h2><span class="num">1</span>频率 → 间隔 → 判定，一眼看懂</h2>
+  <p class="desc">频率越高，两次按压之间的间隔越短。绿色区间是指南要求的 100～120 次/分，跟游戏里的 PERFECT 判定完全一致。</p>
+  <div class="bigrow">
+    <div class="big"><span id="bpmNum">110</span><small>次/分</small></div>
+    <div class="ms">每次间隔 <b id="msNum">545</b> 毫秒</div>
+    <div class="judge j-good" id="judge">PERFECT · 黄金区间</div>
+  </div>
+  <label class="sl" for="rate">拖动改变按压频率（60～160 次/分）</label>
+  <input type="range" id="rate" min="60" max="160" step="1" value="110">
+  <div class="scale"><span>60 慢</span><span>100</span><span>120</span><span>160 快</span></div>
+  <canvas id="wave"></canvas>
+  <div class="axis">
+    <div class="band" id="band"></div>
+    <div class="axis-l left">100</div>
+    <div class="axis-l right">120</div>
+    <div class="marker" id="marker"></div>
+  </div>
+  <div class="ctrl">
+    <button id="play">▶ 听节拍</button>
+    <button class="ghost" id="stop">■ 停</button>
+    <span class="hint">点「听节拍」，跟着声音按——这就是游戏里那声「哔」。</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="num">2</span>30:2 为什么要这样定</h2>
+  <p class="desc">按压 30 次、吹气 2 次。拖动比例，看看改动后一轮里按压和吹气各占多少。</p>
+  <div class="ratio-top">
+    <div class="ratio-big"><span id="compN">30</span> : <span id="blowN">2</span></div>
+    <div class="hint">一轮 = <b id="totalN">32</b> 次操作</div>
+  </div>
+  <label class="sl" for="ratio">按压次数（吹气固定 2 次）</label>
+  <input type="range" id="ratio" min="10" max="40" step="1" value="30">
+  <div class="dots" id="dots"></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="legend">
+    <span><i style="background:#4da3ff"></i>按压</span>
+    <span><i style="background:#ff9e42"></i>吹气</span>
+  </div>
+  <div class="ctrl" style="margin-top:14px">
+    <button id="playRatio">▶ 演示一轮</button>
+    <button class="ghost" id="resetRatio">重置</button>
+    <span class="hint" id="ratioHint">按当前频率，一轮约 17.5 秒。</span>
+  </div>
+  <div class="note">指南规定 30:2 是在「按压次数」和「中断时间」之间取的平衡：按压要够多，吹气又不能让按压停太久。拖动上面的滑块，你能直观看到——按压越多，一轮越长，中断占比越小。</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">3</span>这块面板对应你作品的哪一处升级</h2>
+  <div class="desc" style="margin-bottom:8px">省赛 V1 只告诉你「太快了 / 太慢了」；这块面板让你<strong>看见</strong>快和慢到底差在哪、差多少毫秒、离黄金区还差几个刻度。</div>
+  <div class="note"><b>一句话口径（可直接写进文档）：</b>把 CPR 中抽象的频率、间隔与比例参数，转化为可拖动、实时联动波形与判定的可视化面板，使学习者从「被动接受判定」变为「主动探索参数边界」。</div>
+  <div class="warn">诚实边界：面板里的 100～120 次/分、500～600 毫秒、30:2 均来自 2025 AHA 成人基础生命支持指南与你 V1 的判定代码，不是本作品新发明的医学结论；本作品是科普与节奏训练演示，不能替代正规急救培训。</div>
+</div>
+
+<footer>黄金四分钟 · 国赛迭代原型 &nbsp;|&nbsp; 独立演示文件，未改动 V1 源码与省赛提交材料</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var PERFECT_MIN=500, PERFECT_MAX=600, GOOD_MIN=420, GOOD_MAX=680;
+  var rate=$('rate'), ratio=$('ratio');
+  var bpm=110, comp=30, t0=0, raf=0, tone=null, timer=null, ratioTimer=null;
+  var dots=[];
+
+  function classify(ms){
+    if(ms>=PERFECT_MIN&&ms<=PERFECT_MAX) return {cls:'j-good',txt:'PERFECT · 黄金区间'};
+    if(ms>=GOOD_MIN&&ms<=GOOD_MAX) return ms<PERFECT_MIN
+      ? {cls:'j-ok',txt:'偏快 · 还在可接受范围'}
+      : {cls:'j-ok',txt:'偏慢 · 还在可接受范围'};
+    return ms<GOOD_MIN ? {cls:'j-bad',txt:'太快了 · 不计入有效按压'}
+                       : {cls:'j-bad',txt:'太慢了 · 不计入有效按压'};
+  }
+
+  function axisPos(v){return ((v-60)/100)*100}
+
+  function paintAxis(){
+    var a=$('band'), lo=axisPos(100), hi=axisPos(120);
+    a.style.left=lo+'%'; a.style.width=(hi-lo)+'%';
+    $('marker').style.left=axisPos(bpm)+'%';
+  }
+
+  function resizeWave(){
+    var c=$('wave'), r=c.getBoundingClientRect(), d=Math.max(1,window.devicePixelRatio||1);
+    c.width=Math.round(r.width*d); c.height=Math.round(r.height*d);
+    var g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+    return {w:r.width,h:r.height,g:g};
+  }
+
+  function drawWave(ts){
+    var s=resizeWave(), g=s.g, w=s.w, h=s.h;
+    var ms=60000/bpm, periodMs=ms;
+    var gold=(ms>=PERFECT_MIN&&ms<=PERFECT_MAX);
+    var color=gold?'#35d07f':(ms<PERFECT_MIN?'#ff6b6b':'#ffc857');
+    g.clearRect(0,0,w,h);
+    g.fillStyle='#0a1222'; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(120,160,220,.08)'; g.lineWidth=1;
+    for(var y=24;y<h;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    for(var x=24;x<w;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+    var pxPerMs=w/(periodMs*5);
+    var scroll=(ts-t0)*pxPerMs;
+    g.strokeStyle=color; g.lineWidth=2.6;
+    g.shadowBlur=13; g.shadowColor=color;
+    g.beginPath();
+    var base=h-30, amp=h*0.5;
+    for(var px=0;px<=w;px+=2){
+      var ph=((px+scroll)/pxPerMs)%periodMs;
+      var f=ph/periodMs;
+      var yv=base-amp*Math.exp(-Math.pow((f-0.10)/0.075,2))
+              +amp*0.34*Math.exp(-Math.pow((f-0.30)/0.10,2))
+              -amp*0.10*Math.exp(-Math.pow((f-0.52)/0.14,2));
+      if(px===0)g.moveTo(px,yv); else g.lineTo(px,yv);
+    }
+    g.stroke(); g.shadowBlur=0;
+    g.fillStyle=color; g.shadowBlur=10; g.shadowColor=color;
+    for(var i=-1;i<6;i++){
+      var ppx=w/(periodMs*5), offset=scroll%ppx;
+      var x=i*ppx-offset+ppx*0.10;
+      if(x<0||x>w)continue;
+      g.beginPath();g.arc(x,base-amp,3.6,0,Math.PI*2);g.fill();
+    }
+    g.shadowBlur=0;
+    g.fillStyle=gold?'#8ff0bd':'#a9bcd4'; g.font='12px sans-serif';
+    g.fillText(gold?'● 绿色 = 游戏里的 PERFECT 区间':'● 当前不在 PERFECT 区间',12,19);
+    raf=requestAnimationFrame(drawWave);
+  }
+
+  function beep(){
+    try{
+      var Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!tone)tone=new Ctx();
+      if(tone.state==='suspended')tone.resume();
+      var o=tone.createOscillator(), gn=tone.createGain();
+      o.type='sine'; o.frequency.value=880;
+      gn.gain.setValueAtTime(0.0001,tone.currentTime);
+      gn.gain.exponentialRampToValueAtTime(0.22,tone.currentTime+0.008);
+      gn.gain.exponentialRampToValueAtTime(0.0001,tone.currentTime+0.10);
+      o.connect(gn); gn.connect(tone.destination);
+      o.start(); o.stop(tone.currentTime+0.11);
+    }catch(e){}
+  }
+
+  function stopTone(){if(timer){clearInterval(timer);timer=null}}
+  function startTone(){stopTone(); beep(); timer=setInterval(beep,60000/bpm)}
+
+  function updateRate(){
+    bpm=parseInt(rate.value,10);
+    var ms=Math.round(60000/bpm), j=classify(ms);
+    $('bpmNum').textContent=bpm; $('msNum').textContent=ms;
+    var el=$('judge'); el.className='judge '+j.cls; el.textContent=j.txt;
+    paintAxis();
+    var cards=document.querySelectorAll('.preset');
+    for(var i=0;i<cards.length;i++){
+      cards[i].classList.toggle('active',parseInt(cards[i].getAttribute('data-bpm'),10)===bpm);
+    }
+    if(timer){stopTone();startTone()}
+  }
+
+  function buildDots(){
+    dots=[]; var box=$('dots'); box.innerHTML='';
+    for(var i=0;i<comp;i++){
+      var d=document.createElement('span'); d.className='dot'; d.textContent=i+1;
+      box.appendChild(d); dots.push(d);
+    }
+    for(var k=0;k<2;k++){
+      var b=document.createElement('span'); b.className='dot blow'; b.textContent='吹';
+      box.appendChild(b); dots.push(b);
+    }
+    $('compN').textContent=comp; $('blowN').textContent='2';
+    $('totalN').textContent=comp+2;
+    var sec=((comp/bpm)*60+2*1).toFixed(1);
+    $('ratioHint').textContent='按当前频率，一轮约 '+sec+' 秒。';
+  }
+
+  function stopRatio(){if(ratioTimer){clearInterval(ratioTimer);ratioTimer=null}}
+  function resetRatio(){stopRatio(); dots.forEach(function(d){d.classList.remove('on')}); $('barFill').style.width='0%'}
+
+  function playRatio(){
+    stopRatio(); resetRatio();
+    var i=0, gap=Math.max(120,60000/bpm);
+    ratioTimer=setInterval(function(){
+      if(i<dots.length){
+        dots[i].classList.add('on');
+        $('barFill').style.width=(((i+1)/dots.length)*100)+'%';
+        if(i<comp)beep();
+        i++;
+      }else{stopRatio()}
+    },gap);
+  }
+
+  rate.addEventListener('input',updateRate);
+  ratio.addEventListener('change',function(){comp=parseInt(ratio.value,10);buildDots()});
+  $('play').addEventListener('click',startTone);
+  $('stop').addEventListener('click',stopTone);
+  $('playRatio').addEventListener('click',playRatio);
+  $('resetRatio').addEventListener('click',resetRatio);
+  var cards=document.querySelectorAll('.preset');
+  for(var i=0;i<cards.length;i++){
+    cards[i].addEventListener('click',function(){
+      rate.value=this.getAttribute('data-bpm'); updateRate();
+    });
+  }
+  window.addEventListener('resize',function(){resizeWave()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){stopTone();stopRatio()}});
+
+  buildDots(); updateRate(); t0=performance.now(); raf=requestAnimationFrame(drawWave);
+})();
+</script>
+</body>
+</html>
