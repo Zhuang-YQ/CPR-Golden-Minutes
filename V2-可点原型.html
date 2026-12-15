@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄金四分钟 V2 · 急救情境训练系统（可点原型）</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1a2233; --sub:#5b6577; --faint:#8a93a5;
+  --line:#e4e9f2; --brand:#2563eb; --brand-d:#1d4ed8; --brand-soft:#eaf1ff;
+  --ok:#0f9d6e; --ok-soft:#e7f7f0; --bad:#dc3b3b; --bad-soft:#fdecec;
+  --amber:#d97706; --amber-soft:#fdf3e2; --shadow:0 2px 14px rgba(28,42,74,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  line-height:1.6;font-size:15px}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 60px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px 0}
+.hd{max-width:880px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mark{width:42px;height:42px;border-radius:11px;background:var(--bad);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.brand-t{font-size:19px;font-weight:700;letter-spacing:.3px}
+.brand-s{font-size:12.5px;color:var(--sub)}
+.v2{margin-left:auto;background:var(--brand-soft);color:var(--brand-d);font-size:12px;
+  font-weight:700;padding:6px 12px;border-radius:20px;border:1px solid #cfe0ff}
+.badge{font-size:11.5px;color:var(--amber);background:var(--amber-soft);
+  padding:5px 10px;border-radius:6px;white-space:nowrap}
+.banner{margin:16px 0 4px;background:linear-gradient(90deg,#1d4ed8,#2563eb);color:#fff;
+  border-radius:12px;padding:14px 18px;font-size:13px}
+.banner b{font-size:14.5px}
+.view{display:none}
+.view.on{display:block}
+h1{font-size:24px;margin:26px 0 6px;line-height:1.35}
+.lead{color:var(--sub);margin:0 0 20px;font-size:14px}
+.section-t{font-size:13px;color:var(--faint);font-weight:700;letter-spacing:.5px;
+  margin:24px 0 12px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:.16s}
+.scard:hover{border-color:var(--brand);transform:translateY(-2px)}
+.scard .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ico{width:34px;height:34px;border-radius:9px;background:var(--brand-soft);color:var(--brand-d);
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.scard h3{margin:0;font-size:16px}
+.tag{font-size:11px;color:var(--sub);background:#f0f3f9;padding:3px 8px;border-radius:5px}
+.scard p{margin:8px 0 12px;color:var(--sub);font-size:13px;min-height:40px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--faint)}
+.meta span{background:#f7f9fc;border:1px solid var(--line);padding:3px 8px;border-radius:5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:22px;box-shadow:var(--shadow)}
+.scene-hd{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.scene-hd h2{margin:0;font-size:19px}
+.cite{font-size:11.5px;color:var(--brand-d);background:var(--brand-soft);
+  padding:4px 9px;border-radius:5px;display:inline-block;margin-top:4px}
+.scene-desc{background:#f7f9fc;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;
+  padding:12px 16px;color:var(--ink);font-size:14.5px;margin-bottom:16px}
+.info-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.info-row div{font-size:12.5px;color:var(--sub);background:#f7f9fc;
+  border:1px solid var(--line);padding:7px 11px;border-radius:7px}
+.info-row b{color:var(--ink)}
+.stepbar{display:flex;gap:6px;margin-bottom:18px}
+.stepbar i{height:5px;flex:1;background:var(--line);border-radius:3px}
+.stepbar i.done{background:var(--ok)}
+.stepbar i.cur{background:var(--brand)}
+.qtitle{font-size:17px;font-weight:700;margin:0 0 16px;line-height:1.5}
+.timer{float:right;font-size:12px;color:var(--faint);font-weight:400}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);
+  border-radius:10px;padding:13px 16px;margin-bottom:10px;font-size:14.5px;cursor:pointer;
+  color:var(--ink);transition:.14s;font-family:inherit}
+.opt:hover{border-color:var(--brand);background:var(--brand-soft)}
+.opt .k{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;
+  background:#f0f3f9;border-radius:6px;font-weight:700;font-size:12.5px;margin-right:10px}
+.fb-head{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin-bottom:14px}
+.fb-ok{color:var(--ok)}.fb-bad{color:var(--bad)}
+.fb-box{border-radius:10px;padding:14px 16px;margin-bottom:12px;font-size:14px}
+.fb-box.b{background:var(--brand-soft);border:1px solid #cfe0ff}
+.fb-box.r{background:var(--bad-soft);border:1px solid #f5cccc}
+.fb-box .lbl{font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:5px;letter-spacing:.3px}
+.btn{background:var(--brand);color:#fff;border:none;border-radius:9px;padding:12px 22px;
+  font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.sm{padding:9px 16px;font-size:13px}
+.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.beatbox{text-align:center;padding:10px 0}
+.beat-dot{width:74px;height:74px;border-radius:50%;background:var(--bad);color:#fff;
+  margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:700;transition:transform .08s}
+.beat-dot.hit{transform:scale(1.14)}
+.beat-hint{font-size:13px;color:var(--sub);margin-bottom:18px}
+.beat-tap{width:150px;height:52px;border-radius:12px;background:var(--brand);color:#fff;
+  border:none;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin:0 auto;display:block}
+.beat-tap:active{background:var(--brand-d)}
+.beat-count{font-size:13px;color:var(--faint);margin-top:14px}
+.radar-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.radar-wrap svg{flex:0 0 340px;max-width:100%}
+.dims{flex:1;min-width:220px}
+.dim{margin-bottom:12px}
+.dim .dt{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.dim .dt b{font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.advice{background:var(--amber-soft);border:1px solid #f2dcb0;border-radius:10px;
+  padding:13px 16px;font-size:13.5px;margin-top:16px}
+.sess{font-size:12px;color:var(--faint);margin-top:8px}
+.howto{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  font-size:12.8px;color:var(--sub);margin-top:18px}
+.howto b{color:var(--ink)}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;
+  background:var(--ok-soft);color:var(--ok);font-weight:700;margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="mark">✚</div>
+    <div>
+      <div class="brand-t">黄金四分钟</div>
+      <div class="brand-s">急救情境训练系统 · Scenario-based CPR Training</div>
+    </div>
+    <span class="v2">V2 原型</span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="banner">
+    <b>省赛 V1 → 国赛 V2：</b>节拍核心原样复用，新增「情境配置 → 决策引擎 → 能力画像」。本页为可点演示，<b>加一个场景＝加一份配置，不改代码</b>。
+  </div>
+
+  <!-- HOME -->
+  <section id="v-home" class="view on">
+    <h1>选择一个现场</h1>
+    <p class="lead">每个场景都是一份配置。先判断、再动手——系统会记录你的每一个决策和反应时间。</p>
+    <div class="section-t">情境库 · 点击开始</div>
+    <div class="grid" id="sceneGrid"></div>
+    <div class="howto">
+      <b>这是原型，不是源码改动：</b>情境来自 <b>V2-产品结构PRD.md</b> 里的声明式配置；决策与画像逻辑在下方脚本中，节拍判定沿用了 V1 的 500～600ms 黄金区间。所有成绩只存在你自己的浏览器里。
+    </div>
+  </section>
+
+  <!-- SCENE -->
+  <section id="v-scene" class="view">
+    <div class="scene-hd"><div class="ico" id="scIco">1</div><div><h2 id="scTitle"></h2><div class="cite" id="scCite"></div></div></div>
+    <div class="scene-desc" id="scDesc"></div>
+    <div class="info-row" id="scInfo"></div>
+    <div class="stepbar" id="scSteps"></div>
+    <div class="panel">
+      <div class="qtitle"><span class="timer" id="scTimer"></span>现场信息已给全。准备好了就进入第一个决策。</div>
+      <p style="color:var(--sub);font-size:13.5px;margin:0 0 4px">注意：真实急救里，前 10 秒的判断往往比按压本身更关键。</p>
+      <div class="btn-row"><button class="btn" id="scStart">进入决策 →</button><button class="btn ghost sm" id="scBack">返回情境库</button></div>
+    </div>
+  </section>
+
+  <!-- DECISION -->
+  <section id="v-decision" class="view">
+    <div class="stepbar" id="dcSteps"></div>
+    <div class="panel">
+      <div class="qtitle"><span class="timer" id="dcTimer"></span><span id="dcQ"></span></div>
+      <div id="dcOpts"></div>
+      <div class="btn-row"><button class="btn ghost sm" onclick="goHome()">← 返回情境库</button></div>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section id="v-feedback" class="view">
+    <div class="panel">
+      <div class="fb-head" id="fbHead"></div>
+      <div class="fb-box b"><div class="lbl">医学依据</div><div id="fbBasis"></div></div>
+      <div class="fb-box r" id="fbConBox"><div class="lbl">为什么其他选项不对</div><div id="fbCon"></div></div>
+      <div class="btn-row"><button class="btn" id="fbNext">下一节点 →</button><button class="btn ghost sm" onclick="goHome()">← 返回情境库</button></div>
+    </div>
+  </section>
+
+  <!-- BEAT -->
+  <section id="v-beat" class="view">
+    <div class="panel beatbox">
+      <div class="qtitle" style="text-align:center">按压节奏 · 调用 V1 核心</div>
+      <p class="beat-hint">圆点按 <b>100～120 次/分</b> 的节奏亮起。跟着它，按 6 次（点下方按钮或按空格）。判定沿用 V1：500～600ms 为 PERFECT。</p>
+      <div class="beat-dot" id="beatDot">♥</div>
+      <button class="beat-tap" id="beatTap">跟着按</button>
+      <div class="beat-count" id="beatCount">准备开始…</div>
+      <div class="btn-row" style="justify-content:center"><button class="btn ghost sm" id="beatSkip">跳过节奏测试</button><button class="btn ghost sm" onclick="goHome()">← 返回情境库</button></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="v-result" class="view">
+    <h1>能力画像</h1>
+    <p class="lead" id="resultLead"></p>
+    <div class="panel">
+      <div class="radar-wrap">
+        <svg viewBox="0 0 340 300" width="340" height="300" id="radar" aria-label="五维能力雷达图">
+          <g id="radarGrid"></g>
+          <polygon id="radarData" fill="rgba(37,99,235,.25)" stroke="#2563eb" stroke-width="2"></polygon>
+          <g id="radarLabels"></g>
+        </svg>
+        <div class="dims" id="dimList"></div>
+      </div>
+      <div class="advice" id="advice"></div>
+      <div class="sess" id="sessInfo"></div>
+      <div class="btn-row">
+        <button class="btn" id="btnAgain">再练一局</button>
+        <button class="btn ghost sm" id="btnHome">返回情境库</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============ 情境配置（声明式：加场景＝加对象，不改引擎） ============ */
+var SCENARIOS = [
+  {
+    id:"mall-aed", title:"商场 · 墙上挂着 AED", ico:"商", cited:"2025 AHA 成人 BLS 指南",
+    desc:"周末商场三楼，一名中年男子突然倒地。围观者有人拿出手机拍摄，有人喊「快喂点水」。墙上挂着一台 AED。",
+    patient:"成人 · 目击倒地", likely:"疑似心源性猝死", resources:"AED、手机、围观者",
+    distractors:"有人拍视频、有人喊喂水",
+    nodes:[
+      {q:"你走近后，第一个动作是什么？",
+       opts:[
+         {k:"A",t:"立刻开始胸外按压",ok:false,con:"未确认现场安全与意识。若环境有电击、坠落风险，施救者会成为第二名伤员；心脏骤停判断应在 10 秒内完成。"},
+         {k:"B",t:"确认现场安全，轻拍双肩呼唤，观察呼吸（≤10 秒）",ok:true,basis:"AHA 2025：施救前先确认现场安全，随后用不超过 10 秒判断意识与呼吸；无正常呼吸即按心脏骤停处理。"},
+         {k:"C",t:"先去墙上取 AED",ok:false,con:"离开前应指定旁人去取并拨 120；无人接替时先离开会中断判断与按压。"}
+       ]},
+      {q:"确认无呼吸后，你在 10 秒内应该？",
+       opts:[
+         {k:"A",t:"指定一人拨 120、一人取 AED，自己立即按压",ok:true,basis:"AHA 2025：立即启动应急反应系统、取 AED，同时开始高质量 CPR（按压频率 100～120 次/分、深度 5～6cm）。"},
+         {k:"B",t:"先做 2 分钟人工呼吸再按压",ok:false,con:"成人单人心肺复苏应从按压开始（C-A-B）；-delay 按压会降低复苏成功率。"},
+         {k:"C",t:"等 AED 拿来再动手",ok:false,con:"等待设备会延误按压。AED 到达前必须持续高质量 CPR。"}
+       ]},
+      {q:"【依据题】AED 贴好、提示「分析心律」时，你应？",kind:"basis",
+       opts:[
+         {k:"A",t:"继续按压，别管提示",ok:false,con:"分析心律时电流判读会被按压动作干扰，可能误判或延迟电击。"},
+         {k:"B",t:"确保所有人不接触患者，待分析完成",ok:true,basis:"AHA 2025：AED 分析心律及电击时，所有人必须离开患者；电击后立即恢复按压，不间断。"},
+         {k:"C",t:"把 AED 关掉继续按压",ok:false,con:"关闭 AED 等于放弃除颤机会；室颤/无脉性室速的根本治疗是电击。"}
+       ]}
+    ]
+  },
+  {
+    id:"dorm-night", title:"宿舍 · 室友夜里叫不醒", ico:"宿", cited:"2025 AHA 成人 BLS 指南",
+    desc:"深夜宿舍，室友平躺、呼之不应，呼吸呈叹气样（濒死叹息）。同屋同学慌乱，说「他是不是睡着了，别折腾他」。",
+    patient:"成人 · 非目击", likely:"待鉴别：心脏骤停 / 气道问题", resources:"手机、同学、无 AED",
+    distractors:"同学说「别折腾他」",
+    nodes:[
+      {q:"「叹气样呼吸」提示什么？",
+       opts:[
+         {k:"A",t:"是正常睡眠，先不管",ok:false,con:"濒死叹息（agonal gasping）是心脏骤停的常见表现，不是有效呼吸，误判会错失抢救窗口。"},
+         {k:"B",t:"按心脏骤停处理，立即呼救并判断",ok:true,basis:"AHA 2025：无正常呼吸（仅有叹息样喘息）视为心脏骤停，立即启动应急系统并开始 CPR。"},
+         {k:"C",t:"先喂水看看反应",ok:false,con:"意识障碍者喂水有误吸与窒息风险；且无效。"}
+       ]},
+      {q:"非目击倒地、身边无 AED，你优先？",
+       opts:[
+         {k:"A",t:"先做约 2 分钟 CPR，同时让人拨 120 取 AED",ok:true,basis:"AHA 2025：非目击成人骤停，可先进行约 2 分钟 CPR 再呼救（若独自一人）；有人协助则同时启动。"},
+         {k:"B",t:"先把人搬到床上",ok:false,con:"除非环境危险，不应搬动；移动会中断抢救且可能造成二次伤害。"},
+         {k:"C",t:"掐人中等待醒来",ok:false,con:"掐人中无复苏作用，会延误有效 CPR。"}
+       ]},
+      {q:"【依据题】高质量 CPR 的按压频率与深度是？",kind:"basis",
+       opts:[
+         {k:"A",t:"60～80 次/分，浅一点更安全",ok:false,con:"频率过低、深度不足无法建立有效血流，器官灌注不足。"},
+         {k:"B",t:"100～120 次/分，深度 5～6cm，充分回弹",ok:true,basis:"AHA 2025：成人按压 100～120 次/分、深度 5～6cm、每次充分回弹、尽量减少中断。"},
+         {k:"C",t:"越快越好，越深越好",ok:false,con:"过快（>120）、过深（>6cm）会增加损伤且减少回弹，反而降低效果。"}
+       ]}
+    ]
+  },
+  {
+    id:"track-fall", title:"操场 · 跑完步突然倒地", ico:"跑", cited:"AHA 2025 / 运动性猝死共识",
+    desc:"校运会 800 米终点，一名男生冲线后倒地、抽搐随即意识不清。天气炎热，有人说是「中暑」，有人要给他灌水。",
+    patient:"青少年 · 目击", likely:"鉴别：心源性猝死 / 热射病", resources:"校医、AED、冰袋、同学",
+    distractors:"「是中暑」、要灌水",
+    nodes:[
+      {q:"运动后倒地、抽搐后意识不清，首先？",
+       opts:[
+         {k:"A",t:"当热射病处理，先降温灌水",ok:false,con:"运动后猝死最常见是心源性；灌水有误吸风险。降温重要但不能替代 CPR 判断。"},
+         {k:"B",t:"判断意识呼吸，同时让人取 AED 并拨 120",ok:true,basis:"运动相关心脏骤停首要的是立即识别、高质量 CPR 与尽早除颤；热射病需并行降温但不能因此延误。"},
+         {k:"C",t:"等他「缓一缓」",ok:false,con:"心脏骤停每延迟 1 分钟存活率显著下降，等待等于放弃。"}
+       ]},
+      {q:"校医带来 AED，判断为室颤，应？",
+       opts:[
+         {k:"A",t:"立即开机贴片、按语音电击，电击后马上继续按压",ok:true,basis:"AHA 2025：室颤/无脉性室速是可电击心律，尽早除颤；电击后立即恢复按压。"},
+         {k:"B",t:"先按满 5 分钟再用电击",ok:false,con:"可电击心律应尽早除颤，延迟电击显著降低存活率。"},
+         {k:"C",t:"人工呼吸优先，暂不用 AED",ok:false,con:"成人心脏骤停按压与除颤优先于通气。"}
+       ]},
+      {q:"【依据题】若确认为热射病（高热、意识障碍），正确处理是？",kind:"basis",
+       opts:[
+         {k:"A",t:"快速降温（冰敷大血管处、扇风）+ 拨 120，同时监测呼吸脉搏",ok:true,basis:"热射病核心是快速降温与尽快送医；若合并心脏骤停，仍以 CPR + AED 为首要。"},
+         {k:"B",t:"只喝藿香正气水就行",ok:false,con:"意识障碍者禁口服；热射病是危及生命的急症，需物理降温与医疗救治。"},
+         {k:"C",t:"捂厚衣服「发汗」",ok:false,con:"捂盖会阻碍散热、加重高热，属错误处理。"}
+       ]}
+    ]
+  },
+  {
+    id:"pool-child", title:"泳池边 · 小孩呛水后不清醒", ico:"泳", cited:"2025 AHA 儿童 BLS / 溺水急救",
+    desc:"泳池边，一名 5 岁儿童呛水后被抱上岸，意识模糊、呼吸微弱、口唇发紫。家长在哭喊，有人说「先把水倒出来」。",
+    patient:"儿童 · 疑似溺水", likely:"缺氧性心脏骤停", resources:"手机、毛巾、旁人、无 AED",
+    distractors:"「先倒水」、家长哭喊",
+    nodes:[
+      {q:"溺水儿童呼吸微弱、发绀，首要？",
+       opts:[
+         {k:"A",t:"倒提双脚控水",ok:false,con:"控水会延误通气、增加误吸；AHA 不推荐溺水者常规控水。"},
+         {k:"B",t:"开放气道、给予人工呼吸，同时呼救",ok:true,basis:"溺水是缺氧性骤停，通气是关键；AHA 建议溺水者在 CPR 中先给 5 次人工呼吸，再按 30:2。"},
+         {k:"C",t:"先打电话，不做任何处理",ok:false,con:"缺氧性骤停对通气需求迫切，应在呼救同时立即开放气道。"}
+       ]},
+      {q:"儿童无正常呼吸、无脉搏，按压与通气比例？",
+       opts:[
+         {k:"A",t:"单人施救 30:2；两人施救可 15:2",ok:true,basis:"AHA 2025 儿童 BLS：单人 30:2，双人 15:2；按压深度约为胸廓前后径 1/3（约 5cm）。"},
+         {k:"B",t:"成人一样 30:2，深度 5～6cm 不变",ok:false,con:"儿童按压深度按胸廓比例（约 1/3，约 5cm），与成人固定 5～6cm 不同。"},
+         {k:"C",t:"只按压不通气",ok:false,con:"儿童/溺水多为缺氧性骤停，通气尤其重要。"}
+       ]},
+      {q:"【依据题】关于控水（倒水）的正确认识是？",kind:"basis",
+       opts:[
+         {k:"A",t:"所有溺水者都必须先控水",ok:false,con:"控水无证据获益且延误复苏，已被主流指南不建议。"},
+         {k:"B",t:"不推荐常规控水，应立即通气与 CPR",ok:true,basis:"AHA 2025：不建议对溺水者进行控水或试图排出肺内水分，应即刻开始通气与 CPR。"},
+         {k:"C",t:"控水比人工呼吸更重要",ok:false,con:"缺氧是溺水致死的核心，通气优先于控水。"}
+       ]}
+    ]
+  }
+];
+
+/* ============ 状态 ============ */
+var S = { view:"home", si:0, ni:0, answers:[], t0:0, beat:[], beatTimer:null, beatPlaying:false, sessions:[] };
+function $(id){return document.getElementById(id)}
+function show(v){document.querySelectorAll('.view').forEach(function(e){e.classList.remove('on')});$('v-'+v).classList.add('on');S.view=v;window.scrollTo(0,0)}
+function steps(el,cur,total){var h='';for(var i=0;i<total;i++){h+='<i class="'+(i<cur?'done':(i===cur?'cur':''))+'"></i>'}el.innerHTML=h}
+
+/* ============ 首页 ============ */
+function goHome(){renderHome();show('home')}
+function renderHome(){
+  var h='';
+  SCENARIOS.forEach(function(sc,i){
+    h+='<div class="scard" onclick="openScene('+i+')">'
+      +'<div class="top"><div class="ico">'+sc.ico+'</div><h3>'+sc.title+'</h3></div>'
+      +'<p>'+sc.desc+'</p>'
+      +'<div class="meta"><span>'+sc.patient+'</span><span>'+sc.nodes.length+' 个决策</span><span>'+sc.cited+'</span></div>'
+      +'</div>';
+  });
+  $('sceneGrid').innerHTML=h;
+}
+
+/* ============ 情境页 ============ */
+function openScene(i){S.si=i;S.ni=0;S.answers=[];var sc=SCENARIOS[i];
+  $('scIco').textContent=sc.ico;$('scTitle').textContent=sc.title;$('scCite').textContent='依据：'+sc.cited;
+  $('scDesc').textContent=sc.desc;
+  $('scInfo').innerHTML='<div>患者：<b>'+sc.patient+'</b></div><div>可能：<b>'+sc.likely+'</b></div>'
+    +'<div>可用资源：<b>'+sc.resources+'</b></div><div>干扰项：<b>'+sc.distractors+'</b></div>';
+  steps($('scSteps'),0,sc.nodes.length);
+  show('scene');
+}
+function beginNode(){
+  var sc=SCENARIOS[S.si],node=sc.nodes[S.ni];
+  steps($('dcSteps'),S.ni,sc.nodes.length);
+  $('dcQ').textContent=node.q;
+  var h='';node.opts.forEach(function(o){
+    h+='<button class="opt" onclick="choose(\''+o.k+'\')"><span class="k">'+o.k+'</span>'+o.t+'</button>';
+  });
+  $('dcOpts').innerHTML=h;
+  S.t0=Date.now();
+  $('dcTimer').textContent='决策 '+(S.ni+1)+'/'+sc.nodes.length;
+  show('decision');
+}
+function choose(key){
+  var sc=SCENARIOS[S.si],node=sc.nodes[S.ni];
+  var o=node.opts.filter(function(x){return x.k===key})[0];
+  var rt=(Date.now()-S.t0)/1000;
+  S.answers.push({si:S.si,ni:S.ni,kind:node.kind||'normal',ok:o.ok,rt:rt});
+  var correctOpt=node.opts.filter(function(x){return x.ok})[0];
+  $('fbHead').innerHTML=o.ok?'<span class="fb-ok">✓ 判断正确</span>':'<span class="fb-bad">✗ 判断有误</span>';
+  $('fbBasis').textContent=correctOpt.basis||correctOpt.con||'见正确选项说明。';
+  if(o.ok){$('fbConBox').style.display='none'}
+  else{
+    $('fbConBox').style.display='block';
+    $('fbCon').textContent='你选了「'+o.t+'」。'+o.con+'　正确做法：'+correctOpt.t+'。';
+  }
+  $('fbNext').textContent=(S.ni<sc.nodes.length-1)?'下一节点 →':'进入节奏测试 →';
+  show('feedback');
+}
+function nextNode(){
+  var sc=SCENARIOS[S.si];
+  if(S.ni<sc.nodes.length-1){S.ni++;beginNode()}
+  else{startBeat()}
+}
+
+/* ============ 节拍（复用 V1 判定：500～600ms PERFECT） ============ */
+function stopBeat(){S.beatPlaying=false;if(S.beatTimer){clearInterval(S.beatTimer);S.beatTimer=null}}
+function startBeat(){
+  S.beat=[];S.beatPlaying=true;S.beatTimer=null;
+  $('beatCount').textContent='跟着圆点亮起，按 6 次…（0/6）';
+  $('beatDot').style.background='#dc3b3b';
+  show('beat');
+  // 视觉节拍：每 600ms 闪一次（仅提示，不强制）
+  var n=0;
+  clearInterval(S.beatTimer);
+  S.beatTimer=setInterval(function(){
+    var d=$('beatDot');d.classList.add('hit');setTimeout(function(){d.classList.remove('hit')},90);n++;
+  },600);
+}
+function tapBeat(){
+  if(!S.beatPlaying)return;
+  var t=Date.now();S.lastBeat=S.lastBeat||t;
+  if(S.beat.length===0){S.lastBeat=t}
+  else{S.beat.push(t-S.lastBeat);S.lastBeat=t}
+  $('beatDot').style.background='#2563eb';var self=this;
+  setTimeout(function(){if(S.beatPlaying)$('beatDot').style.background='#dc3b3b'},100);
+  $('beatCount').textContent='已按 '+(S.beat.length+1)+'/6';
+  if(S.beat.length+1>=6){finishBeat()}
+}
+function finishBeat(){
+  S.beatPlaying=false;clearInterval(S.beatTimer);
+  goResult();
+}
+function skipBeat(){S.beatPlaying=false;clearInterval(S.beatTimer);S.beat=[];goResult()}
+
+/* ============ 评分 + 画像 ============ */
+function avg(a){if(!a.length)return 0;return a.reduce(function(x,y){return x+y},0)/a.length}
+function clamp(x){return Math.max(0,Math.min(100,x))}
+function goResult(){
+  var total=S.answers.length||1;
+  var correct=S.answers.filter(function(a){return a.ok}).length;
+  var site=clamp(Math.round(correct/total*100));
+  var rt=avg(S.answers.map(function(a){return a.rt}));
+  var speed=clamp(Math.round(100-(rt-2)*14));
+  // 节奏：沿用 V1 判定 500～600ms 为 PERFECT
+  var b=S.beat, perfect=0;
+  b.forEach(function(ms){if(ms>=500&&ms<=600)perfect++});
+  var rhythm=b.length?clamp(Math.round(perfect/b.length*100)):0;
+  var basisAns=S.answers.filter(function(a){return a.kind==='basis'});
+  var basis=basisAns.length?clamp(Math.round(basisAns.filter(function(a){return a.ok}).length/basisAns.length*100)):0;
+  var flow=clamp(Math.round(S.answers.length/(SCENARIOS[S.si].nodes.length)*100));
+  var vals=[site,speed,rhythm,basis,flow];
+  S.sessions.push({site:site,ts:Date.now()});
+  try{localStorage.setItem('gm_v2_sessions',JSON.stringify(S.sessions))}catch(e){}
+  drawRadar(vals);
+  var names=['现场判断','反应速度','按压节奏','医学依据','流程完整'];
+  var dl='';names.forEach(function(n,i){dl+='<div class="dim"><div class="dt"><span>'+n+'</span><b>'+vals[i]+'</b></div><div class="bar"><i style="width:'+vals[i]+'%;background:'+(vals[i]>=80?'#0f9d6e':(vals[i]>=60?'#2563eb':'#d97706'))+'"></i></div></div>'});
+  $('dimList').innerHTML=dl;
+  var min=vals.indexOf(Math.min.apply(null,vals));
+  var tips=['先练「确认现场安全 + 10 秒判断」：走近先拍肩呼唤、看呼吸。','慢一点没关系，先判断再动手；熟练后反应自然会快。','打开 V1 节拍训练跟练 100～120 次/分，手感来自重复。','回看每个节点的「医学依据」，重点记 100～120 次/分、30:2、溺水先通气。','把情境从开场走到结算，别中途跳步——流程本身就是训练。'];
+  $('advice').innerHTML='<b>下一步建议：</b>'+tips[min]+'　<span class="pill">最弱维度：'+names[min]+'</span>';
+  $('resultLead').textContent='本局 '+SCENARIOS[S.si].title+'：'+correct+'/'+S.answers.length+' 个决策正确，平均反应 '+rt.toFixed(1)+' 秒。画像由你的真实作答计算，不是预置分数。';
+  $('sessInfo').textContent='本机已累计 '+S.sessions.length+' 局记录（仅存于此浏览器，不上传）。节奏维度'+(b.length?'来自本次 '+b.length+' 次按键测量。':'被跳过，未计入测量。');
+  show('result');
+}
+function drawRadar(vals){
+  var cx=170,cy=150,R=104,n=5,pts=[];
+  function point(i,r){var a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]}
+  var g='';
+  [0.25,0.5,0.75,1].forEach(function(f){
+    var p=[];for(var i=0;i<n;i++)p.push(point(i,R*f).join(','));
+    g+='<polygon points="'+p.join(' ')+'" fill="none" stroke="#e4e9f2" stroke-width="1"/>';
+  });
+  for(var i=0;i<n;i++){var p=point(i,R);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#e4e9f2" stroke-width="1"/>'}
+  $('radarGrid').innerHTML=g;
+  var dp=[];for(var i=0;i<n;i++){var p=point(i,R*vals[i]/100);dp.push(p.join(','))}
+  $('radarData').setAttribute('points',dp.join(' '));
+  var names=['现场判断','反应速度','按压节奏','医学依据','流程完整'],lg='';
+  names.forEach(function(nm,i){var p=point(i,R+26);lg+='<text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#5b6577">'+nm+'</text>'});
+  $('radarLabels').innerHTML=lg;
+}
+
+/* ============ 事件 ============ */
+$('scStart').onclick=beginNode;
+$('scBack').onclick=function(){stopBeat();goHome()};
+$('fbNext').onclick=nextNode;
+$('beatTap').onclick=tapBeat;
+$('beatSkip').onclick=skipBeat;
+document.addEventListener('keydown',function(e){if(S.view==='beat'&&(e.code==='Space'||e.key===' ')){e.preventDefault();tapBeat()}});
+$('btnAgain').onclick=function(){openScene(S.si)};
+$('btnHome').onclick=function(){stopBeat();goHome()};
+try{S.sessions=JSON.parse(localStorage.getItem('gm_v2_sessions')||'[]')}catch(e){S.sessions=[]}
+renderHome();
+</script>
+</body>
+</html>
