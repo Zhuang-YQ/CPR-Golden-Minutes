@@ -1,0 +1,63 @@
+/* 游戏主画布外壳 · 配色统一引用 design.css */
+body {
+  background:var(--bg-grad);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  color:var(--tx-1);
+  touch-action: manipulation;
+}
+#wrap { text-align: center; }
+canvas {
+  width: min(960px, 96vw);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  background: var(--bg-0);
+  border: 4px solid var(--line-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-deep);
+}
+.foot { color: var(--tx-4); font-size: var(--fs-cap); margin-top: var(--sp-3); }
+
+/* ---------- 触屏虚拟按键（仅触屏设备显示，按阶段自动换按钮） ---------- */
+#touchbar { display: none; }
+body.touch #touchbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: center;
+  margin-top: var(--sp-3);
+  padding: 0 6px;
+}
+.tbtn {
+  flex: 1 1 28%;
+  min-width: 88px;
+  max-width: 220px;
+  height: var(--tap-touch);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: bold;
+  color: var(--tx-1);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  outline: none;
+}
+.tbtn.active {
+  background: var(--c-gold);
+  border-color: var(--c-gold);
+  color: var(--bg-0);
+}
+/* 手机上画布占满宽度、按钮放大 */
+@media (max-width: 640px) {
+  .foot { font-size: var(--fs-micro); padding: 0 12px; }
+  .tbtn { height: 58px; font-size: var(--fs-h2); }
+}

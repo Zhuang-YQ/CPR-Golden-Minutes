@@ -1,0 +1,66 @@
+/* ============================================================
+ * 新增三块可视化面板样式（六维画像 / 行动时间轴 / 按压时间轴）
+ * 全部沿用 design.css 的设计变量，零独立色值。
+ * ============================================================ */
+
+.vz-panel .ro-ph{margin-bottom:var(--sp-2)}
+
+.vz-canvas-wrap{
+  position:relative;
+  width:100%;
+  background:var(--bg-3);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  overflow:hidden;
+  margin-top:var(--sp-3);
+}
+
+.vz-canvas-wrap canvas{
+  display:block;
+  width:100%;
+  height:300px;
+}
+
+#vzTimeline{height:190px}
+#vzSurv{height:230px}
+
+.vz-note{
+  margin-top:var(--sp-3);
+  font-size:var(--fs-cap);
+  line-height:1.7;
+  color:var(--tx-3);
+  padding:var(--sp-3) var(--sp-4);
+  background:var(--fill);
+  border-left:2px solid var(--c-blue);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+}
+
+.vz-note b{color:var(--tx-2);font-weight:500}
+.vz-note .vz-hi{color:var(--c-green-hi)}
+.vz-note .vz-warn{color:var(--c-gold)}
+
+/* 六维分值小表：雷达下方，读数与来源一目了然 */
+.vz-dims{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--sp-2);
+  margin-top:var(--sp-3);
+}
+.vz-dim{
+  background:var(--fill);
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  padding:var(--sp-2) var(--sp-3);
+  min-width:0;
+}
+.vz-dim .k{font-size:var(--fs-micro);color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-dim .v{font-size:var(--fs-h2);color:var(--tx-1);font-variant-numeric:tabular-nums;line-height:1.5}
+.vz-dim .v small{font-size:var(--fs-micro);color:var(--tx-4)}
+.vz-dim .src{font-size:var(--fs-micro);color:var(--tx-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:560px){
+  .vz-dims{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vz-canvas-wrap canvas{height:260px}
+  #vzSurv{height:210px}
+  #vzTimeline{height:170px}
+}

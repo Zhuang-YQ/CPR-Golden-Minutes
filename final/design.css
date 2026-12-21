@@ -1,0 +1,105 @@
+/* ============================================================
+   黄金四分钟 · 统一设计规格 (Design Tokens)
+   ------------------------------------------------------------
+   作用：把散落在三个界面里的颜色/字号/间距/圆角统一到一处，
+         改一处，三个界面一起变。风格沿用已确认的深色仪表盘。
+   版本：v1  ·  2026-12-02
+   ============================================================ */
+
+:root{
+  /* ---- 背景 4 层（由深到浅）---- */
+  --bg-0:#060b16;          /* 最深：画布底 */
+  --bg-1:#0b1425;          /* 页面底 */
+  --bg-2:#131f36;          /* 卡片 */
+  --bg-3:#0a1222;          /* 内嵌面板 / 波形底 */
+
+  /* ---- 品牌色 6 支 ---- */
+  --c-blue:#4da3ff;        /* 主·交互蓝 */
+  --c-blue-deep:#2f7fe0;   /* 蓝·渐变深端 */
+  --c-green:#35d07f;       /* 正确·黄金·通过 */
+  --c-green-hi:#7ff0b3;    /* 绿·高亮文字 */
+  --c-gold:#ffd45e;        /* 成绩·强调 */
+  --c-red:#ff6b6b;         /* 错误·警示 */
+  --c-heart:#ff3b30;       /* 品牌心 */
+
+  /* ---- 文本 4 档 ---- */
+  --tx-1:#eef4ff;          /* 主：标题 / 数值 */
+  --tx-2:#c2d1e6;          /* 次：正文 */
+  --tx-3:#94a6c0;          /* 辅：说明 */
+  --tx-4:#6d809c;          /* 弱：脚注 */
+
+  /* ---- 描边 2 档 ---- */
+  --line:rgba(120,160,220,.16);
+  --line-2:rgba(120,160,220,.32);
+
+  /* ---- 玻璃填充 2 档 ---- */
+  --fill:rgba(255,255,255,.045);
+  --fill-2:rgba(255,255,255,.08);
+
+  /* ---- 字号阶梯 6 档（只有这 6 个尺寸，不再随手敲数字）---- */
+  --fs-display:44px;       /* 等级 S / 总分 */
+  --fs-h1:24px;            /* 页大标题 */
+  --fs-h2:16px;            /* 区块标题 */
+  --fs-body:14px;          /* 正文 / 题干 */
+  --fs-cap:12px;           /* 说明 / 标签 */
+  --fs-micro:10px;         /* 脚注 */
+
+  /* ---- 间距：4px 栅格 ---- */
+  --sp-1:4px;  --sp-2:8px;  --sp-3:12px; --sp-4:16px;
+  --sp-5:20px; --sp-6:24px; --sp-8:32px;
+
+  /* ---- 圆角 3 档 + 胶囊 ---- */
+  --r-sm:8px;  --r-md:12px; --r-lg:16px; --r-pill:999px;
+
+  /* ---- 点击区 ---- */
+  --tap:44px;              /* 网页端最小点击高度 */
+  --tap-touch:54px;        /* 触屏端最小点击高度 */
+
+  /* ---- 阴影 ---- */
+  --shadow-card:0 16px 44px rgba(0,0,0,.34);
+  --shadow-deep:0 20px 60px rgba(0,0,0,.5);
+  --glow-blue:0 0 10px rgba(77,163,255,.6);
+  --glow-green:0 0 18px rgba(53,208,127,.32);
+
+  /* ---- 通用背景（两个覆盖层共用，保证一致）---- */
+  --bg-grad:
+    radial-gradient(760px 420px at 8% -5%,rgba(40,110,220,.22),transparent 70%),
+    radial-gradient(680px 420px at 92% 4%,rgba(30,170,100,.16),transparent 70%),
+    linear-gradient(var(--bg-0),var(--bg-1) 60%,var(--bg-0));
+  --bg-grid:
+    linear-gradient(rgba(120,160,220,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,160,220,.05) 1px,transparent 1px);
+}
+
+/* ---- 全局基础：滚动条 / 焦点 / 按钮反馈 ---- */
+*,*::before,*::after{box-sizing:border-box}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  background:var(--bg-0);
+  color:var(--tx-1);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+
+/* 深色滚动条，避免覆盖层里冒出白色条 */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg-0)}
+::-webkit-scrollbar-thumb{background:rgba(120,160,220,.28);border-radius:var(--r-pill);border:2px solid var(--bg-0)}
+::-webkit-scrollbar-thumb:hover{background:rgba(120,160,220,.45)}
+
+/* 键盘焦点可见（无障碍），鼠标点击不出现 */
+:focus-visible{outline:2px solid var(--c-blue);outline-offset:2px}
+
+/* 所有可点元素统一按下反馈（视觉层，不改行为） */
+.sc-btn,.ro-btn,.tbtn,.dc-opt,.sc-card,.ro-tabs button{transition:transform .12s ease,filter .12s ease,background .16s ease,border-color .16s ease}
+.sc-btn:active,.ro-btn:active,.tbtn:active,.ro-tabs button:active{transform:translateY(1px) scale(.985)}
+.dc-opt:active,.sc-card:active{transform:scale(.995)}
+
+/* 品牌心跳动画（图标用） */
+@keyframes hb{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(1)}36%{transform:scale(1.1)}48%{transform:scale(1)}}
+.hb{display:inline-block;animation:hb 2.2s ease-in-out infinite}
+
+/* 数字等宽，避免跳动 */
+.tnum{font-variant-numeric:tabular-nums}

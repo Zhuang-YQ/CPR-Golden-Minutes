@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="黄金四分钟 · 心肺复苏节拍训练游戏（国赛试玩版 · 新结算页）">
+<title>黄金四分钟 · 心肺复苏节拍训练（试玩版）</title>
+<link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="result-overlay.css">
+<link rel="stylesheet" href="freq-lab.css">
+<link rel="stylesheet" href="viz-extra.css">
+<link rel="stylesheet" href="scenario.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+<!-- 首页封面：盖在最上层，点「开始训练」淡出，露出已就绪的场景选择 -->
+<div id="homeLayer">
+  <div class="hm-wrap">
+    <div class="hm-badge"><span class="dot"></span>急救情境训练 · 先判断，再动手</div>
+    <div class="hm-heart">♥</div>
+    <h1 class="hm-title">黄金四分钟</h1>
+    <div class="hm-en">GOLDEN FOUR MINUTES</div>
+    <svg class="hm-ecg" viewBox="0 0 520 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 30 H70 L82 30 L90 18 L98 42 L106 8 L114 34 L122 30 H200 L212 30 L220 20 L228 40 L236 12 L244 32 L252 30 H330 L342 30 L350 18 L358 42 L366 8 L374 34 L382 30 H520"/>
+    </svg>
+    <p class="hm-lead">很多人记得按压频率，却会在现场判断、稳定节奏和复盘纠错上卡住。<br>通过情境决策、节拍练习和逐题反馈，练习“先判断，再动手”。</p>
+    <div class="hm-feats">
+      <div class="hm-feat"><div class="n">01</div><div class="t">现场判断</div><div class="d">先排查环境风险，再判断意识与呼吸</div></div>
+      <div class="hm-feat"><div class="n">30:2</div><div class="t">节奏练习</div><div class="d">根据真实按压间隔看节奏偏快还是偏慢</div></div>
+      <div class="hm-feat"><div class="n">复盘</div><div class="t">知道怎么改</div><div class="d">查看错题与节奏记录，再练薄弱环节</div></div>
+    </div>
+    <button id="hmStart" class="hm-start">开始训练 <span class="arrow">→</span></button>
+    <div class="hm-tools">
+      <button type="button" class="hm-tool" id="hmGuideOpen">新手教学</button>
+      <button type="button" class="hm-tool" id="hmEvalOpen">自愿参与学习前后测</button>
+      <button type="button" class="hm-tool" id="hmAccess">无障碍：普通</button>
+    </div>
+    <p class="hm-study-note">前后测为匿名自愿自测，仅本机保存；未参与不会影响练习。它用于探索学习变化，不等于临床能力认证。</p>
+    <div class="hm-sub">成绩与判断均为本机真实记录，不上传</div>
+    <div class="hm-foot">本游戏用于科普训练演示，不能替代正规急救培训 · 成人 CPR 参数（2025 AHA 成人 BLS 指南）<br><span class="hm-ver">国赛版 · 分支训练</span></div>
+  </div>
+</div>
+
+<div id="guideModal" class="helper-modal" hidden>
+  <section class="helper-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <button type="button" class="helper-close" data-close="guideModal" aria-label="关闭">×</button>
+    <h2 id="guideTitle">新手教学：现场怎么做、怎么说</h2>
+    <ol>
+      <li><b>先看环境，再判断反应。</b>确认没有车流、电线、火源等危险。靠近成人后轻拍双肩，大声问：“你听得到吗？”同时观察是否有正常呼吸，判断不要超过10秒。只有喘息、打鼾样或断续抽气不是正常呼吸。普通施救者不查脉搏；无反应且无正常呼吸/只有喘息样呼吸，就按疑似心脏骤停处理。</li>
+      <li><b>马上呼救，指名分工。</b>大声喊“有人晕倒了，请帮忙！”然后指着具体的人说：“你，马上拨120，开免提，告诉调度员地址和患者情况；你，去拿AED。”自己留在患者身边。如果只有你一人，用手机免提呼叫120并按调度员指导，尽快开始按压。</li>
+      <li><b>摆好体位，快速准备胸部。</b>让患者仰卧在坚硬、平坦的地面；仅在环境危险时才移动。快速打开或移开胸前衣物以便定位和按压，AED贴片要贴在裸露、干燥的皮肤上。不要为了脱掉全部衣服、逐个查找身下物品或摆正四肢而延误按压；只有明显妨碍按压/贴片的物品才快速处理。</li>
+      <li><b>按压时大声数数。</b>双手叠放在胸部中央、胸骨下半部；手臂伸直、肩膀在手掌正上方。每次用力下压并完全放松回弹，按每分钟100～120次，成人深度约5～6厘米。边按边从1数到30，随后按30:2做2次吹气。每次吹气约1秒，以看到胸廓起伏为准；不会或不愿吹气时，至少持续胸外按压并听从120调度员指导。</li>
+      <li><b>AED到达后照语音做。</b>打开设备，按图示把贴片贴在裸露、干燥的胸部。分析和电击时大声提醒“大家离开”，确认无人碰患者。电击后或AED提示无需电击后，立刻恢复按压。</li>
+    </ol>
+    <p class="guide-sources">依据：<a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support" target="_blank" rel="noopener">AHA 2025 成人BLS</a>；<a href="https://www.redcross.org/take-a-class/cpr/performing-cpr/cpr-steps" target="_blank" rel="noopener">美国红十字会成人CPR步骤</a>。本网页只练流程与节拍，不能测按压深度、回弹或手位，不能替代正规实操培训。</p>
+    <button type="button" class="sc-btn" data-close="guideModal">我知道了</button>
+  </section>
+</div>
+
+<div id="evalModal" class="helper-modal" hidden>
+  <section class="helper-card" role="dialog" aria-modal="true" aria-labelledby="evalTitle">
+    <button type="button" class="helper-close" data-close="evalModal" aria-label="关闭">×</button>
+    <h2 id="evalTitle">学习前后自测（自愿）</h2>
+    <p id="evalIntro">不收集姓名、联系方式或健康信息。结果只保存在本机，可随时导出或清除。少量试玩记录只能用于探索，不足以证明教学有效。</p>
+    <div id="evalQuestion"></div>
+    <div class="helper-actions"><button type="button" class="sc-btn" id="evalBegin">开始前测</button><button type="button" class="sc-btn ghost" id="evalExport">导出本机记录</button><button type="button" class="sc-btn ghost" id="evalClear">清除记录</button></div>
+    <div id="evalStatus" aria-live="polite"></div>
+  </section>
+</div>
+
+<!-- 情境前置流程：选场景 → 决策 → 反馈 → 解锁游戏 -->
+<div id="scLayer">
+  <div class="sc-wrap">
+    <div class="sc-head">
+      <div class="sc-logo"><span>♥</span>黄金四分钟</div>
+      <div class="sc-headsub">急救情境训练 · 先判断，再动手</div>
+      <div class="sc-v2">国赛试玩版</div>
+    </div>
+
+    <!-- HOME 情境库 -->
+    <div id="sc-home">
+      <h1 class="sc-h1">选择一个现场</h1>
+      <p class="sc-lead">每个场景都是一份配置。先看现场、做决策，再进入按压实操——系统会记录你的每一个判断。</p>
+      <div class="sc-sect">情境库 · 点击开始</div>
+      <div class="sc-grid" id="scGrid"></div>
+      <p class="sc-note">每个场景有 3 个分支判断和 8 个动作练习。现场处置可同时进行，分屏只为拆解教学。</p>
+    </div>
+
+    <!-- SCENE 情境介绍 -->
+    <div id="sc-scene" style="display:none">
+      <div class="sc-hd"><div class="sc-ico" id="scdIco">商</div><div><h2 id="scdTitle"></h2><div class="sc-cite" id="scdCite"></div></div></div>
+      <div class="sc-desc" id="scdDesc"></div>
+      <div class="sc-info" id="scdInfo"></div>
+      <div class="steps" id="scdSteps"></div>
+      <div class="sc-panel">
+        <div class="sc-q">前三步根据选择分流。答错先解决现场问题，补答不覆盖首次记录。</div>
+        <p style="color:#94a6c0;font-size:13px;margin:0 0 4px">注意：真实急救里，前 10 秒的判断往往比按压本身更关键。</p>
+        <div class="sc-row"><button class="sc-btn" id="scdStart">进入决策 →</button><button class="sc-btn ghost sm" id="scdBack">返回情境库</button></div>
+      </div>
+    </div>
+
+    <!-- DECISION 决策 -->
+    <div id="sc-decision" style="display:none">
+      <div class="steps" id="dcSteps"></div>
+      <div class="sc-panel">
+        <div class="sc-q"><span class="sc-prog" id="dcProgress"></span><span id="dcQ"></span></div>
+        <div id="dcOpts"></div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK 反馈 -->
+    <div id="sc-feedback" style="display:none">
+      <div class="sc-panel">
+        <div class="fb-head" id="fbHead"></div>
+        <div class="fb-box b"><div class="lbl">判断依据</div><div id="fbBasis"></div></div>
+        <div class="fb-box r" id="fbConBox"><div class="lbl">你的选择与纠正动作</div><div id="fbCon"></div></div>
+        <div class="fb-box b"><div class="lbl">接下来怎么做</div><div id="fbNextStep"></div></div>
+        <div class="sc-row"><button class="sc-btn" id="fbNext">下一节点 →</button></div>
+      </div>
+    </div>
+
+    <!-- DONE 决策完成 -->
+    <div id="sc-done" style="display:none">
+      <div class="sc-panel" style="text-align:center">
+        <div class="sc-lead" style="margin-bottom:6px">情境决策完成</div>
+        <div id="dnScene" style="font-size:16px;color:#8fc6ff;font-weight:600"></div>
+        <div id="dnStat" class="dn-stat"></div>
+        <div class="dn-big">完整流程决策已完成</div>
+        <p style="color:#94a6c0;font-size:13px;max-width:520px;margin:6px auto 0">你已逐步练习现场安全、意识/呼吸判断、120 呼救话术、AED 分工、患者准备和按压要点。接下来直接练按压节奏、吹气与 AED 操作。</p>
+        <div class="sc-row" style="justify-content:center"><button class="sc-btn" id="dnStart">进入按压实操 →</button><button class="sc-btn ghost sm" id="dnBack">换个场景</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="wrap">
+  <canvas id="game" width="960" height="640"></canvas>
+  <div id="touchbar">
+    <button class="tbtn" data-key="Enter">确认 Enter</button>
+    <button class="tbtn" data-key="F">拍肩 F</button>
+    <button class="tbtn" data-key="1">选项 1</button>
+    <button class="tbtn" data-key="2">选项 2</button>
+    <button class="tbtn" data-key="Space">按压 空格</button>
+    <button class="tbtn" data-key="B">吹气 B（按住）</button>
+    <button class="tbtn" data-key="D">成绩明细 D</button>
+    <button class="tbtn" data-key="R">重来 R</button>
+  </div>
+  <p class="foot">试玩版 · 结算页接入真实成绩 &nbsp;|&nbsp; 本游戏用于科普训练演示，不能替代正规急救培训 · 成人 CPR 参数（2025 AHA 指南）</p>
+</div>
+
+<!-- 新结算覆盖层：默认隐藏，进入 RESULT 时显示，数据全部来自真实游玩 -->
+<div id="resultOverlay">
+  <div class="ro-card">
+    <div class="ro-top">
+      <div class="ro-logo"><span>♥</span>黄金四分钟</div>
+      <div class="ro-topsub">成人 CPR 节拍训练 · 国赛试玩版</div>
+      <div class="ro-topright">结算页 · 真实成绩</div>
+    </div>
+
+    <div class="ro-tabs">
+      <button id="roViewReview" class="on">数据复盘</button>
+      <button id="roViewDetail">成绩明细</button>
+    </div>
+
+    <div class="ro-hero">
+      <div class="ro-ring">
+        <svg viewBox="0 0 160 160"><circle class="ro-track" cx="80" cy="80" r="70"/><circle id="roRing" class="ro-prog" cx="80" cy="80" r="70"/></svg>
+        <div id="roGrade" class="ro-grade">S</div>
+      </div>
+      <div class="ro-heroinfo">
+        <div class="ro-eyebrow">总分</div>
+        <div id="roTotal" class="ro-total">0 <small>/ 200</small></div>
+        <div id="roCombo" class="ro-combo"></div>
+        <div id="roStory" class="ro-story"></div>
+      </div>
+    </div>
+
+    <div class="ro-panel ro-scene" id="roScenePanel">
+      <div class="ro-ph"><h3 id="roSceneTitle">情境决策</h3><span class="ro-tag">先判断再动手</span></div>
+      <div class="ro-pd" id="roSceneDesc">本局现场</div>
+      <p id="coach" style="color:#a6f3de;line-height:1.7"></p><div class="ro-scenerow">
+        <div class="ro-scenecell"><span class="ro-scenelbl">决策正确</span><b id="roScCorrect">—</b></div>
+        <div class="ro-scenecell"><span class="ro-scenelbl">平均作答用时</span><b id="roScRt">—</b></div>
+        <div class="ro-scenecell"><span class="ro-scenelbl">依据</span><b id="roScCite">—</b></div>
+      </div>
+    </div>
+
+    <div id="roSecReview">
+      <div class="ro-cards">
+        <div class="ro-card3"><div class="ro-cl">平均频率</div><div id="roAvg" class="ro-cv" style="color:#ffd45e">—</div><div id="roMs" class="ro-cs"></div></div>
+        <div class="ro-card3"><div class="ro-cl">黄金区间</div><div id="roGold" class="ro-cv" style="color:#35d07f">—</div><div id="roGoldSub" class="ro-cs"></div></div>
+        <div class="ro-card3"><div class="ro-cl">最佳连准</div><div id="roStreak" class="ro-cv" style="color:#4da3ff">—</div><div class="ro-cs">连续 PERFECT</div></div>
+      </div>
+
+      <div class="ro-panel">
+        <div class="ro-ph"><h3>本次按压节奏波形</h3><span class="ro-tag">真实数据</span></div>
+        <div class="ro-pd">尖峰＝一次按压；绿色＝落在 500～600ms 的有效间隔。</div>
+        <canvas id="roWave"></canvas>
+      </div>
+
+      <!-- 频率实验台：嵌进结算页，初始值=本局真实平均频率 -->
+      <div class="ro-panel fl-panel" id="flPanel">
+        <div class="ro-ph"><h3>频率实验台 · 拖着看差别</h3><span class="ro-tag">交互可视化</span></div>
+        <div class="ro-pd" id="flLead">这里默认停在你本局的平均频率。拖一拖滑块，看快多少、慢多少、差几毫秒。</div>
+
+        <div class="fl-you" id="flYou"></div>
+        <div class="fl-compare" id="flCompare" aria-live="polite">拖动滑块，比较目标节奏与本局真实平均值。</div>
+
+        <div class="fl-presets" id="flPresets">
+          <button class="fl-preset" data-bpm="80" style="--pc:var(--c-red)"><b>80</b><span>太慢</span></button>
+          <button class="fl-preset" data-bpm="110" style="--pc:var(--c-green)"><b>110</b><span>黄金</span></button>
+          <button class="fl-preset" data-bpm="140" style="--pc:var(--c-gold)"><b>140</b><span>偏快</span></button>
+        </div>
+
+        <div class="fl-bigrow">
+          <div class="fl-big"><span id="flBpm">110</span><small>次/分</small></div>
+          <div class="fl-ms">每次间隔 <b id="flMs">545</b> 毫秒</div>
+          <div class="fl-judge j-good" id="flJudge">PERFECT · 黄金区间</div>
+        </div>
+
+        <div class="fl-slwrap">
+          <input type="range" id="flRate" class="fl-slider" min="60" max="160" step="1" value="110">
+          <div class="fl-axis"><i class="fl-band"></i><i class="fl-mark" id="flMark"></i></div>
+          <div class="fl-scale"><span>60 慢</span><span>100</span><span>120</span><span>160 快</span></div>
+        </div>
+
+        <canvas id="flWave"></canvas>
+
+        <div class="fl-ctrl">
+          <button class="fl-btn" id="flPlay">▶ 听节拍</button>
+          <button class="fl-btn ghost" id="flStop">■ 停</button>
+          <button class="fl-btn ghost" id="flMine">↺ 回到我的频率</button>
+          <span class="fl-hint">点「听节拍」跟着声音按——这就是游戏里那声「哔」。</span>
+        </div>
+        <div class="fl-practice"><button class="fl-btn" id="flPractice">开始10拍练习</button><span id="flPracticeResult" aria-live="polite">练习记录与正式成绩分开，不计入本局分数。</span></div>
+        <div class="fl-note">口径与游戏完全一致：500～600ms＝PERFECT，420～680ms＝可接受；来自 2025 AHA 成人 BLS 指南，非本作品新发明的医学结论。</div>
+      </div>
+
+      <!-- 新增三块可视化：全部由本局真实成绩计算 -->
+      <div class="ro-panel vz-panel">
+        <div class="ro-ph"><h3>六项训练表现</h3><span class="ro-tag">本局数据换算</span></div>
+        <div class="ro-pd">各项由本局答题、节奏和流程数据换算，仅用于练习复盘，不是经过验证的能力测评。</div>
+        <div class="vz-canvas-wrap"><canvas id="vzRadar"></canvas></div>
+        <div id="vzRadarNote" class="vz-note"></div>
+      </div>
+
+      <div class="ro-panel vz-panel">
+        <div class="ro-ph"><h3>按压前决策作答时间</h3><span class="ro-tag">本局真实计时</span></div>
+        <div class="ro-pd">统计各项急救流程决策页面从展示到作答的累计用时；不代表真实现场抢救延误，也不推算个人存活率。</div>
+        <div class="vz-canvas-wrap"><canvas id="vzSurv"></canvas></div>
+        <div id="vzSurvNote" class="vz-note"></div>
+      </div>
+
+      <div class="ro-panel vz-panel">
+        <div class="ro-ph"><h3>按压时间轴 · 回放</h3><span class="ro-tag">真实间隔</span></div>
+        <div class="ro-pd">每一次按压按真实发生时间铺开。绿＝PERFECT，黄＝可接受，红＝偏了；间隔越长，点距越远。</div>
+        <div class="vz-canvas-wrap"><canvas id="vzTimeline"></canvas></div>
+        <div id="vzTlNote" class="vz-note"></div>
+      </div>
+
+      <div class="ro-panel">
+        <div class="ro-ph"><h3>节奏分布</h3></div>
+        <div class="ro-dist"><i id="roDistP" class="p"></i><i id="roDistG" class="g"></i><i id="roDistM" class="m"></i></div>
+        <div id="roLegend" class="ro-legend"></div>
+        <div id="roTrend" class="ro-trend"></div>
+      </div>
+
+      <div class="ro-panel">
+        <div class="ro-ph"><h3>三局成长曲线</h3><span class="ro-tag">本机真实记录</span></div>
+        <div id="roGrowth" class="ro-growth"></div>
+        <div id="roGrowthNote" class="ro-growthnote"></div>
+      </div>
+
+      <div class="ro-panel">
+        <div class="ro-ph"><h3>训练建议</h3></div>
+        <div id="roAdvice" class="ro-advice"></div>
+      </div>
+    </div>
+
+    <div id="roSecDetail" style="display:none">
+      <div class="ro-panel">
+        <div class="ro-ph"><h3>四项成绩</h3></div>
+        <div id="roBars" class="ro-bars"></div>
+        <div id="roDetailStat" class="ro-detailstat"></div>
+        <div class="ro-score-guide"><b>评分怎么算</b><ul><li>节奏：PERFECT每次2分、GOOD每次1分，最高120分；每轮第一拍没有前序间隔，按游戏规则记作基准拍。</li><li>流程：呼救选择10分、AED零错误10分、流程基础分10分，最高30分。</li><li>吹气：每次时长达标5分，最高20分。</li><li>反应：3秒内30分；之后每满1秒减5分，最低0分。</li></ul><p>这些分数只代表本局游戏表现。网页无法测量按压深度、回弹或手位，也不代表伤员真实结局。</p></div>
+      </div>
+      <div class="ro-panel" id="roWrongPanel" hidden><div class="ro-ph"><h3>错题回看</h3><span class="ro-tag">来自本局真实作答</span></div><div id="roWrongList"></div><button type="button" class="ro-btn" id="roRetryWrong">重练本场景</button></div>
+    </div>
+
+    <div class="ro-actions">
+      <button id="roBtnView" class="ro-btn ghost">切换视图 D</button>
+      <button id="roBtnAgain" class="ro-btn">再来一局 R</button>
+    </div>
+    <div id="roHint" class="ro-hint">按 D 看成绩明细</div>
+    <details class="ro-sources"><summary>医学依据与作品边界</summary><p>按压频率100～120次/分、成人按压深度5～6cm及30:2等内容参考AHA 2025成人BLS指南。具体急救情形请遵从当地急救调度员和现场AED语音指导。</p><p><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support" target="_blank" rel="noopener">AHA 2025 成人基础生命支持指南</a> · <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation" target="_blank" rel="noopener">AHA 成人与儿童特殊情境指南</a></p></details>
+    <div class="ro-foot">数字来自本次真实游玩 · 成长和自测记录仅存本机 · 本游戏不能替代正规急救培训</div>
+  </div>
+</div>
+
+<script src="game.js?v=12"></script>
+<script src="result-overlay.js?v=12"></script>
+<script src="scenario.js?v=12"></script>
+<script src="freq-lab.js?v=1"></script>
+<script src="viz-extra.js?v=2"></script>
+<script src="home.js?v=1"></script>
+<script src="accessibility.js"></script>
+<script src="learning-evaluation.js"></script>
+</body>
+</html>
